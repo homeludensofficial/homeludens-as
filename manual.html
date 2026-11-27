@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="현장지원포털 사용 안내">
+<meta property="og:description" content="로그인, 지원 요청, 현장 체크, 비용 기준을 한 페이지에 모았습니다.">
+<meta property="og:image" content="https://field.homeludens.co.kr/og-v2.png">
+<meta property="og:url" content="https://field.homeludens.co.kr/manual.html">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>현장지원포털 사용 안내</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* 레이아웃: 한 줄 머리 → 시작하기 4단계 → 역할별 안내(디자이너·현장팀·본부장, AS) → 비용 기준 → 자주 묻는 것. 휴대폰에서 한 칸으로 읽힌다.
+   색은 현장지원포털과 같은 Olive Moss 한 계열 + 먹색·회색. */
+:root{
+  --bg:#f5f6f3; --sheet:#ffffff; --ink:#1d2532; --ink-2:#4d5766; --ink-3:#7c8592;
+  --line:#dde1dc; --tint:#eef1ec;
+  --brand:#627e49; --brand-ink:#ffffff; --accent:#4d6639; --soft:#edf1e8;
+  --f-body:"IBM Plex Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#14181e; --sheet:#1b2028; --ink:#e7eaee; --ink-2:#b2b9c3; --ink-3:#848c97;
+  --line:#2c333d; --tint:#222831;
+  --brand:#7d9a62; --brand-ink:#11160c; --accent:#a9c38f; --soft:#232c1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#14181e; --sheet:#1b2028; --ink:#e7eaee; --ink-2:#b2b9c3; --ink-3:#848c97;
+  --line:#2c333d; --tint:#222831;
+  --brand:#7d9a62; --brand-ink:#11160c; --accent:#a9c38f; --soft:#232c1c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0}
+.wrap.body{padding-bottom:72px}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.01em;margin:0}
+p{margin:0}
+b{font-weight:600}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* 머리 */
+.top{border-bottom:1px solid var(--line);box-shadow:inset 0 3px 0 var(--brand)}
+.top .wrap{padding-block:14px;padding-bottom:14px;display:flex;align-items:center;gap:10px}
+.top .name{font-weight:700;font-size:15px}
+.top .ver{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.hero{padding-block:36px 8px;display:grid;gap:12px}
+.hero small{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.04em}
+.hero h1{font-size:30px;font-weight:700;line-height:1.3}
+.hero p{color:var(--ink-2);max-width:34em}
+.addr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.addr code{font-family:var(--f-mono);font-size:16px;font-weight:600;background:var(--sheet);border:1px solid var(--line);border-radius:8px;padding:9px 14px;user-select:all}
+.btn{border:1px solid var(--brand);background:var(--brand);color:var(--brand-ink);border-radius:8px;padding:9px 14px;font:600 14px var(--f-body);cursor:pointer}
+.btn.line{background:var(--sheet);color:var(--accent)}
+
+/* 바로 가기 */
+.jump{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin-top:24px}
+.jump .wrap{padding-block:10px;padding-bottom:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.jump .wrap::-webkit-scrollbar{display:none}
+.jump a{flex:none;text-decoration:none;color:var(--ink-2);font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--sheet);border-radius:999px;padding:6px 14px}
+.jump a:hover{border-color:var(--brand);color:var(--accent)}
+
+section{padding-top:40px;scroll-margin-top:calc(64px + env(safe-area-inset-top,0px))}
+.sh{display:grid;gap:6px;margin-bottom:16px}
+.sh .who{font-size:12px;font-weight:600;color:var(--accent);letter-spacing:.04em}
+.sh h2{font-size:22px;font-weight:700}
+.sh p{color:var(--ink-2)}
+
+/* 단계 */
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:st}
+.steps li{counter-increment:st;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.steps li::before{content:counter(st);width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent);font:600 14px var(--f-mono);display:grid;place-items:center}
+.steps h3{font-size:16px;font-weight:600;margin-bottom:2px}
+.steps p{color:var(--ink-2);font-size:14px}
+.ui{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--soft);border-radius:5px;padding:0 7px;white-space:nowrap}
+.note{font-size:13px;color:var(--ink-3);margin-top:6px}
+
+/* 휴대폰 아래 메뉴 그림 */
+.phones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.phone{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:14px 14px 0;display:grid;gap:10px;min-width:0}
+.phone h3{font-size:14px;font-weight:600}
+.phone p{font-size:13px;color:var(--ink-3)}
+.bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);margin-inline:-14px;padding:8px 4px 10px}
+.bar span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink-3);text-align:center;line-height:1.25;min-width:0}
+.bar i{width:20px;height:20px;border-radius:6px;border:1.5px solid currentColor;display:block}
+.bar .plus i{width:26px;height:26px;border-radius:50%;background:var(--brand);border-color:var(--brand);margin-top:-4px;position:relative}
+.bar .plus i::before,.bar .plus i::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:2px;margin:-1px 0 0 -5.5px;background:var(--brand-ink);border-radius:1px}
+.bar .plus i::after{transform:rotate(90deg)}
+.bar .plus{color:var(--ink)}
+.bar .hl{color:var(--accent);font-weight:700}
+.bar .hl i{background:var(--soft)}
+
+/* 역할 카드 */
+.flow{display:grid;gap:0;background:var(--sheet);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.flow > div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+.flow > div:first-child{border-top:0}
+.flow dt{font-size:13px;font-weight:600;color:var(--accent)}
+.flow dd{margin:0;font-size:14px;color:var(--ink-2);min-width:0}
+.flow dd b{color:var(--ink)}
+.flow dd ul{margin:4px 0 0;padding-left:18px}
+.flow dd li{margin:2px 0}
+.tip{display:grid;gap:4px;background:var(--soft);border-radius:12px;padding:14px 16px;margin-top:10px;font-size:14px}
+.tip b{color:var(--accent)}
+
+/* 비용 표 */
+.tbl{overflow-x:auto;background:var(--sheet);border:1px solid var(--line);border-radius:12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px 16px;border-top:1px solid var(--line);vertical-align:top}
+thead th{border-top:0;font-size:12px;font-weight:500;color:var(--ink-3);background:var(--tint)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+
+/* 자주 묻는 것 */
+details{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:0 16px;margin-bottom:8px}
+summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--ink-3);font-weight:400;font-size:18px;line-height:1}
+details[open] summary::after{content:"–"}
+details p{padding:0 0 14px;color:var(--ink-2);font-size:14px}
+.foot{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:13px;z-index:20}
+
+@media (max-width:560px){
+  .hero h1{font-size:25px}
+  .phones{grid-template-columns:minmax(0,1fr)}
+  .flow > div{grid-template-columns:minmax(0,1fr);gap:4px}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><span class="name">홈루덴스 현장지원포털</span><span class="ver">2026년 11월 안내</span></div></header>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <small>사용 안내</small>
+    <h1>AS와 현장팀 마감 지원을 한곳에서 요청하고 확인합니다</h1>
+    <p>휴대폰으로 현장에서 바로 씁니다. 처음 한 번만 로그인하고 홈 화면에 추가해 두면, 다음부터는 앱처럼 열리고 알림도 받습니다.</p>
+    <div class="addr"><code id="url">field.homeludens.co.kr</code><button class="btn line" type="button" id="copy">주소 복사</button></div>
+  </div>
+</div>
+
+<nav class="jump" aria-label="바로 가기"><div class="wrap">
+  <a href="#start">시작하기</a><a href="#menu">화면 구성</a><a href="#designer">디자이너</a><a href="#crew">현장팀</a><a href="#lead">본부장·대표</a><a href="#as">AS</a><a href="#cost">비용 기준</a><a href="#faq">자주 묻는 것</a>
+</div></nav>
+
+<div class="wrap body">
+  <section id="start">
+    <div class="sh"><span class="who">모든 직원</span><h2>시작하기</h2><p>처음 한 번만 하면 됩니다. 5분이면 끝납니다.</p></div>
+    <ol class="steps">
+      <li><div><h3>주소 열기</h3><p>휴대폰 브라우저에서 <b>field.homeludens.co.kr</b> 을 엽니다. 아이폰은 Safari, 안드로이드는 Chrome으로 여는 것이 좋습니다.</p></div></li>
+      <li><div><h3>이메일로 로그인</h3><p>업무지원포털에 등록된 회사 이메일을 넣고 <span class="ui">로그인 코드 받기</span>를 누릅니다. 메일로 온 6자리 코드를 넣으면 끝입니다. 비밀번호는 없습니다.</p></div></li>
+      <li><div><h3>홈 화면에 추가</h3><p>아이폰은 아래 <span class="ui">공유</span> 버튼 → <span class="ui">홈 화면에 추가</span>, 안드로이드는 오른쪽 위 <span class="ui">⋮</span> → <span class="ui">홈 화면에 추가</span>를 누릅니다.</p><p class="note">아이폰은 홈 화면 아이콘으로 열어야 알림이 옵니다.</p></div></li>
+      <li><div><h3>알림 켜기</h3><p>홈 화면 아이콘으로 연 뒤 아래 메뉴 <span class="ui">내 정보</span> → <span class="ui">알림 받기</span>를 누르고 허용합니다. 배정, 진입, 미마감, 작업 불가 같은 소식이 휴대폰으로 옵니다.</p></div></li>
+    </ol>
+  </section>
+
+  <section id="menu">
+    <div class="sh"><span class="who">모든 직원</span><h2>화면 구성</h2><p>처음 열면 <span class="ui">마감 지원</span> 화면이 나옵니다. AS 일은 맨 위 오른쪽에서 <span class="ui">AS</span> 를 누릅니다. 고른 쪽에 맞춰 아래 메뉴가 바뀝니다.</p></div>
+    <div class="phones">
+      <div class="phone"><h3>마감 지원 · 디자이너</h3><p>가운데 버튼으로 바로 요청하고, 오른쪽에서 내 현장 비용을 봅니다.</p>
+        <div class="bar" aria-hidden="true"><span><i></i>오늘</span><span><i></i>일정</span><span class="plus"><i></i>지원 요청</span><span class="hl"><i></i>현장 비용</span><span><i></i>내 정보</span></div></div>
+      <div class="phone"><h3>마감 지원 · 현장팀 · 본부장·대표</h3><p>오른쪽 칸이 월별 비용과 현장팀 한도로 바뀝니다.</p>
+        <div class="bar" aria-hidden="true"><span><i></i>오늘</span><span><i></i>일정</span><span class="plus"><i></i>지원 요청</span><span class="hl"><i></i>월별 · 한도</span><span><i></i>내 정보</span></div></div>
+      <div class="phone"><h3>AS</h3><p>내가 처리할 AS는 현황판 숫자로 보입니다.</p>
+        <div class="bar" aria-hidden="true"><span><i></i>현황판</span><span><i></i>담당자별</span><span class="plus"><i></i>AS 접수</span><span><i></i>처리 기준</span><span><i></i>내 정보</span></div></div>
+      <div class="phone"><h3>컴퓨터에서</h3><p>같은 주소를 열면 위쪽 메뉴로 보입니다. 표와 월별 정리는 큰 화면이 편합니다.</p>
+        <div class="bar" aria-hidden="true" style="grid-template-columns:repeat(3,minmax(0,1fr))"><span><i></i>오늘 · 현황</span><span><i></i>일정</span><span class="hl"><i></i>월별</span></div></div>
+    </div>
+  </section>
+
+  <section id="designer">
+    <div class="sh"><span class="who">마감 지원 · 요청하는 디자이너</span><h2>현장팀에 마감 지원 요청하기</h2><p>예전 단톡방 양식 대신 여기서 요청합니다. 저장하면 본부장님과 현장팀에게 알림이 갑니다.</p></div>
+    <dl class="flow">
+      <div><dt>요청</dt><dd>가운데 <b>지원 요청</b>을 누르고 아래를 채웁니다.
+        <ul>
+          <li><b>고객 거주</b>: 거주 중인지 빈 집인지 꼭 골라 주세요. 현장팀이 소음·출입·보양을 미리 준비합니다.</li>
+          <li><b>현장 주소 · 비밀번호 · 현장 담당자</b>: 진입·퇴거와 미마감 알림이 현장 담당자에게 갑니다.</li>
+          <li><b>작업 시간 · 가능한 날짜</b>: 날짜를 여러 개 고르면 현장팀이 그중 되는 날로 잡습니다.</li>
+          <li><b>시간 비고</b>: "오후 2시 이후", "12시 전 마무리"처럼 정해진 시간이 있으면 적습니다.</li>
+          <li><b>작업 내용</b>: 위치, 수량, 자재 있는 곳까지 한 줄에 하나씩 자세히 씁니다.</li>
+        </ul></dd></div>
+      <div><dt>배정</dt><dd>현장팀이 요청을 먼저 잡으면 <b>누가 · 언제</b> 오는지 알림이 옵니다. 아무도 잡지 않으면 본부장님이 배정합니다. 날짜를 바꿔야 하면 요청 기록에서 <span class="ui">일정 조정</span>을 보내고, 현장팀이 수락하면 바뀝니다.</dd></div>
+      <div><dt>진입</dt><dd>현장팀이 도착해 진입을 체크하면 알림이 옵니다. 현장팀 화면에서 카톡·문자로도 바로 연락이 갑니다.</dd></div>
+      <div><dt>미마감</dt><dd>현장팀이 못 끝낸 것을 사진과 함께 보내면 <b>확인해 주세요</b>에 뜹니다. 처리한 것은 하나씩 처리 표시를 합니다.</dd></div>
+      <div><dt>작업 불가</dt><dd>고객 부재, 선행 공정 미완료처럼 작업할 수 없던 현장은 이유와 함께 알림이 옵니다. 비용은 0원입니다. <span class="ui">날짜 다시 잡아 다시 요청</span>을 누르면 같은 내용으로 다시 올라갑니다.</dd></div>
+      <div><dt>현장 비용</dt><dd>아래 메뉴 <b>현장 비용</b>에서 달마다 내가 요청한 현장의 비용을 봅니다. 완료와 예정이 나뉘어 보입니다.</dd></div>
+    </dl>
+  </section>
+
+  <section id="crew">
+    <div class="sh"><span class="who">마감 지원 · 현장팀</span><h2>현장에서 쓰는 순서</h2><p>요청은 먼저 잡은 사람이 맡습니다. 현장에서는 <b>오늘</b> 화면 맨 위 '오늘 내 현장' 카드에서 모두 합니다.</p></div>
+    <ol class="steps">
+      <li><div><h3>알림이 오면 먼저 잡기</h3><p>새 요청 알림이 오면 <b>오늘</b> 화면의 '잡을 수 있는 요청'에서 <span class="ui">제가 갈게요</span> 옆 날짜를 누릅니다. 내 일정이 빈 날만 보이고, 먼저 누른 사람이 맡습니다. 요청한 디자이너에게 바로 알림이 갑니다.</p></div></li>
+      <li><div><h3>도착하면 현장 진입 체크</h3><p><span class="ui">현장 진입 체크</span>를 누르면 시각이 남고 현장 담당자에게 알림이 갑니다. 이어서 뜨는 <span class="ui">카톡으로 보내기</span> 또는 <span class="ui">문자</span>로 바로 연락할 수 있습니다.</p></div></li>
+      <li><div><h3>못 끝낸 것은 미마감 기록</h3><p>작업하다 못 끝낸 것을 <span class="ui">미마감 추가</span>로 적고 사진을 붙입니다. 모아서 <span class="ui">현장 담당자에게 보내기</span>를 누르면 담당자에게 갑니다.</p></div></li>
+      <li><div><h3>나올 때 퇴거 체크</h3><p><span class="ui">퇴거 체크</span>를 누르면 작업 완료로 저장됩니다. 진입부터 4시간 30분이 넘으면 '종일'로 골라지고, 필요하면 바꿀 수 있습니다.</p></div></li>
+      <li><div><h3>작업할 수 없으면 작업 불가</h3><p>도착했는데 작업할 수 없으면 <span class="ui">작업 불가</span>를 누르고 이유를 고릅니다. 요청한 디자이너와 본부장님께 알림이 가고, 비용과 한도에서 빠집니다.</p></div></li>
+    </ol>
+    <div class="tip"><b>한 달 한도</b><span>한 사람당 한 달에 종일 기준 5일까지입니다. 4시간 작업은 0.5일로 셉니다. 오늘 카드 옆 막대에서 이번 달 남은 양을 볼 수 있고, 다 차면 그달에는 더 배정되지 않습니다.</span></div>
+  </section>
+
+  <section id="lead">
+    <div class="sh"><span class="who">마감 지원 · 본부장 · 부대표 · 대표</span><h2>아무도 안 잡은 요청 배정하기</h2><p>요청은 현장팀이 알림을 보고 먼저 잡습니다. 오래 남아 있는 요청만 <b>오늘</b> 화면의 배정 대기에서 배정합니다.</p></div>
+    <dl class="flow">
+      <div><dt>추천 배정</dt><dd>요청 카드 아래 <b>아무도 안 잡으면 배정</b> 버튼은 희망 날짜에 비어 있고 이번 달 지원이 적은 사람 순입니다. 누르면 바로 배정되고 현장팀과 요청자에게 알림이 갑니다.</dd></div>
+      <div><dt>직접 고르기</dt><dd><span class="ui">다른 사람·날짜</span>를 누르면 현장팀별 오전·오후 칸이 표로 나옵니다. 빈 칸을 누르면 배정됩니다. 한도가 찬 사람은 고를 수 없습니다.</dd></div>
+      <div><dt>단톡방 알림</dt><dd>한참 아무도 잡지 않으면 <span class="ui">현장팀 단톡방에 카톡 알림</span>으로 문구를 보냅니다. 카톡 자동 전송은 막혀 있어 버튼으로 보냅니다.</dd></div>
+      <div><dt>확인할 것</dt><dd>일정 조정 요청, 작업 불가 현장이 <b>오늘</b> 화면 위쪽에 모입니다.</dd></div>
+      <div><dt>월별 · 한도</dt><dd>현장팀별 한도, 달마다 지원 건수와 비용, 요청한 사람별 금액을 봅니다.</dd></div>
+    </dl>
+  </section>
+
+  <section id="as">
+    <div class="sh"><span class="who">AS</span><h2>AS 접수와 처리</h2><p>맨 위에서 <span class="ui">AS</span> 를 고르면 AS 현황판이 나옵니다.</p></div>
+    <dl class="flow">
+      <div><dt>접수</dt><dd>가운데 <b>AS 접수</b>에서 고객·현장 정보를 넣고 그 현장의 <b>마감보고서</b>를 첨부합니다. 고객이 보낸 사진·영상도 올립니다.</dd></div>
+      <div><dt>담당</dt><dd>재직자 현장은 현장 담당자 본인이 처리합니다. 휴직·퇴사자 현장은 현장팀 중 진행 중인 건이 적은 사람이 자동으로 정해집니다.</dd></div>
+      <div><dt>진행</dt><dd>접수 안내를 받으면 <b>하루 안에</b> 고객에게 연락하고 단계를 바꿉니다. 접수 → 고객 연락 → 일정 확정 → 처리 완료 → 종결 순서입니다. 통화·방문 내용은 <b>진행 기록</b>에 남깁니다.</dd></div>
+      <div><dt>지연 표시</dt><dd>하루가 지나도 연락 전이거나 7일이 넘도록 처리 전이면 현황판에 '지연'으로 뜹니다.</dd></div>
+    </dl>
+  </section>
+
+  <section id="cost">
+    <div class="sh"><span class="who">마감 지원</span><h2>비용 기준</h2><p>마감 지원 비용은 요청한 디자이너의 현장 비용으로 잡힙니다.</p></div>
+    <div class="tbl"><table>
+      <thead><tr><th>구분</th><th>기준</th><th style="text-align:right">금액</th></tr></thead>
+      <tbody>
+        <tr><td>4시간 이내</td><td>오전 또는 오후 한 칸</td><td class="num">150,000원</td></tr>
+        <tr><td>종일</td><td>오전·오후 두 칸 (4시간 30분 넘게 작업)</td><td class="num">300,000원</td></tr>
+        <tr><td>작업 불가</td><td>현장에 다녀왔어도 작업하지 못한 경우</td><td class="num">0원</td></tr>
+        <tr><td>취소</td><td>요청을 취소한 경우</td><td class="num">0원</td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">작업 시간이 요청과 달라지면 현장팀이 완료할 때 실제 시간으로 고치고, 금액도 그에 맞춰 바뀝니다.</p>
+  </section>
+
+  <section id="faq">
+    <div class="sh"><h2>자주 묻는 것</h2></div>
+    <details><summary>로그인 코드 메일이 안 와요</summary><p>스팸함을 먼저 확인해 주세요. 코드는 1분에 한 번 받을 수 있습니다. 업무지원포털에 등록된 이메일이 아니면 들어올 수 없습니다.</p></details>
+    <details><summary>알림이 안 와요</summary><p>아이폰은 Safari에서 홈 화면에 추가한 아이콘으로 열어야 알림이 옵니다. 내 정보에서 알림 받기를 켰는지, 휴대폰 설정에서 알림을 허용했는지 확인해 주세요. 내가 직접 한 일은 나에게 알림이 오지 않습니다.</p></details>
+    <details><summary>요청할 날짜가 꽉 찼다고 나와요</summary><p>요청은 그대로 남길 수 있습니다. 현장팀이 되는 날짜로 잡거나 본부장님이 배정하고, 급한 현장은 본부장님께 먼저 말씀해 주세요.</p></details>
+    <details><summary>카톡이 자동으로 가지 않나요?</summary><p>카카오가 자동 전송을 막아 두어 버튼으로 보냅니다. 휴대폰에서는 카카오톡을 골라 보내고, 컴퓨터에서는 문구가 복사되어 붙여 넣으면 됩니다. 앱 알림은 자동으로 갑니다.</p></details>
+    <details><summary>진입·퇴거 시각을 잘못 눌렀어요</summary><p>퇴거 체크 화면에서 진입·퇴거 시각을 고칠 수 있습니다. 이미 저장했다면 요청 기록의 진행 기록에 바른 시각을 남겨 주세요.</p></details>
+  </section>
+
+  <p class="foot">궁금한 점이나 고쳐 주었으면 하는 점은 브랜딩 전략 본부로 알려 주세요.</p>
+</div>
+</main>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+  var btn = document.getElementById('copy'), t = document.getElementById('toast');
+  function show(m){ t.textContent = m; t.hidden = false; clearTimeout(show.k); show.k = setTimeout(function(){ t.hidden = true; }, 2200); }
+  btn.addEventListener('click', function(){
+    var text = 'https://field.homeludens.co.kr';
+    try{
+      navigator.clipboard.writeText(text).then(function(){ show('주소를 복사했습니다.'); }, fallback);
+    }catch(e){ fallback(); }
+    function fallback(){
+      var r = document.createRange(); r.selectNodeContents(document.getElementById('url'));
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      show('주소를 선택했습니다. 길게 눌러 복사해 주세요.');
+    }
+  });
+})();
+</script>
+</body>
+</html>

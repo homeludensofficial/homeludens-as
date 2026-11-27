@@ -7,20 +7,20 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>홈루덴스 AS 진행관리</title>
+<title>홈루덴스 현장지원포털</title>
 <!-- 카카오톡·문자로 주소를 보낼 때의 미리보기 (클레임 보고서와 같은 모양, ⚒️).
      그림을 바꾸면 이름을 바꾸고(og-v2.png …) 카카오 캐시를 비운다: https://developers.kakao.com/tool/clear/og -->
-<meta name="description" content="현장 AS 접수 · 진행 관리">
+<meta name="description" content="AS 접수 · 현장 마감 지원 요청">
 <meta property="og:type" content="website">
-<meta property="og:title" content="홈루덴스 AS 진행관리">
-<meta property="og:description" content="현장 AS 접수 · 진행 관리">
-<meta property="og:image" content="https://as.homeludens.co.kr/og.png">
+<meta property="og:title" content="홈루덴스 현장지원포털">
+<meta property="og:description" content="AS 접수 · 현장 마감 지원 요청">
+<meta property="og:image" content="https://field.homeludens.co.kr/og-v2.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://as.homeludens.co.kr/">
+<meta property="og:url" content="https://field.homeludens.co.kr/">
 <link rel="icon" type="image/png" href="icon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="apple-mobile-web-app-title" content="AS 진행관리">
+<meta name="apple-mobile-web-app-title" content="현장지원포털">
 <meta name="theme-color" content="#f5f6f3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -69,7 +69,7 @@ button{cursor:pointer}
 .brand span{font-size:13px;color:var(--ink-2);font-weight:500;padding-left:10px;border-left:1px solid var(--line-2)}
 .tabs{display:flex;gap:4px}
 .tab{border:0;background:none;padding:6px 12px;border-radius:var(--r);color:var(--ink-2);font-weight:500}
-.tab[aria-current="true"]{background:var(--brand);color:var(--brand-ink);font-weight:600}
+.tab[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
 .btn{border:1px solid var(--line-2);background:var(--sheet);padding:7px 14px;border-radius:var(--r);font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .btn:hover{border-color:var(--ink-3)}
 .btn.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-weight:600}
@@ -203,7 +203,7 @@ table.ledger{width:100%;border-collapse:collapse;font-size:13px}
 @media (max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
 .fld{display:flex;flex-direction:column;gap:5px;min-width:0}
 .fld > label,.fld > .lbl{font-size:12px;font-weight:500;color:var(--ink-2)}
-.fld input[type=text],.fld input[type=date],.fld input[type=datetime-local],.fld input[type=number],.fld select,.fld textarea{border:1px solid var(--line-2);border-radius:var(--r);padding:8px 10px;background:var(--sheet);width:100%;min-width:0}
+.fld input[type=text],.fld input[type=time],.fld input[type=date],.fld input[type=datetime-local],.fld input[type=number],.fld select,.fld textarea{border:1px solid var(--line-2);border-radius:var(--r);padding:8px 10px;background:var(--sheet);width:100%;min-width:0}
 .fld textarea{min-height:76px;resize:vertical}
 .fld .hint{font-size:12px;color:var(--ink-3)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -372,18 +372,195 @@ button.step:disabled{cursor:default;color:inherit}
 .vendor-row .btn{padding:6px 10px;font-size:16px;line-height:1}
 @media (max-width:640px){.vendor-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.vendor-row input[data-v="name"]{grid-column:1/-1}}
 .demo-bar{background:var(--accent-soft);color:var(--ink);text-align:center;font-size:12px;padding:4px 16px;font-weight:600}
+.moved-bar{display:flex;gap:12px;align-items:center;justify-content:center;background:#627e49;color:#fff;font-size:13px;padding:10px 16px;line-height:1.5}.moved-bar button{flex:none;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
+.demo-bar label{margin-left:10px;font-weight:500;white-space:nowrap}
+.demo-bar select{font-size:12px;padding:2px 6px;border:1px solid var(--line-2);border-radius:var(--r);background:var(--sheet)}
+/* 마감 지원 */
+.page-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.page-row h1.page{margin-bottom:0}
+.page-row + .sub{margin-top:8px}
+.ssec{margin:0 0 24px}
+.ssec h2{font-size:15px;font-weight:700;margin:0 0 10px}
+.ssec h2 span{font-size:12px;font-weight:500;color:var(--ink-3);margin-left:4px}
+.scols{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+@media (max-width:900px){.scols{grid-template-columns:minmax(0,1fr)}}
+.scards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px}
+@media (max-width:640px){.scards{grid-template-columns:minmax(0,1fr)}}
+.scard{background:var(--accent-soft);border:1px solid var(--brand);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.scard-main{border:0;background:none;text-align:left;padding:12px 14px 10px;display:flex;flex-direction:column;gap:3px}
+.scard-main .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.scard-main .t b{font-size:15px}
+.scard-main .a{font-size:12px;color:var(--ink-2)}
+.rec{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:10px 14px;border-top:1px solid var(--line);background:var(--sheet);margin-top:auto}
+.rec-l{font-size:12px;color:var(--ink-3);font-weight:600;margin-right:2px}
+.rec .btn{font-size:12px;padding:5px 10px}
+.rec .linkish{font-size:12px;margin-left:auto}
+.sup-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sitems{margin:0;padding-left:18px}
+.sitems li{margin:2px 0}
+.assign-box{margin-top:16px;border-color:var(--brand)}
+.assign-t td,.assign-t th{white-space:nowrap}
+.slots{display:flex;gap:4px}
+.adj{margin-top:16px;border-color:var(--brand)}
+.adj .hint.over,#done-hint.over{color:var(--ink);font-weight:600}
+.adj-req{grid-template-columns:minmax(0,1fr) auto}
+.adj-req .notify-txt span{display:block;margin-top:2px}
+.adj-req .notify-txt em.to{font-style:normal;font-weight:700;color:var(--ink)}
+@media (max-width:720px){.adj-req{grid-template-columns:minmax(0,1fr)}}
+button.scard{text-align:left;cursor:pointer}
+.ssec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.ssec-head h2{margin:0}
+.wait-age{color:var(--ink-3)!important}
+.wait-age b{color:var(--ink)}
+.team-kakao{padding:0 14px 10px}
+.team-kakao .btn{font-size:12px;padding:4px 10px}
+.slot{border:1px solid var(--brand);background:var(--sheet);color:var(--accent);border-radius:var(--r);padding:4px 10px;font-size:12px;font-weight:600;min-width:62px}
+.slot:hover:not([disabled]){background:var(--brand);color:var(--brand-ink)}
+.slot small{font-weight:500;opacity:.75}
+.slot[disabled]{border-color:var(--line);color:var(--ink-3);cursor:default;font-weight:500}
+.slot.cur{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+@media (max-width:720px){
+  .assign-t thead{display:table-header-group}
+  table.ledger.assign-t,.assign-t tbody{display:table-row-group}
+  table.ledger.assign-t{display:table}
+  table.ledger.assign-t tr{display:table-row}
+  table.ledger.assign-t td{display:table-cell;padding:8px 6px;border-bottom:1px solid var(--line)}
+}
 .who #btn-push[aria-pressed="true"]{color:var(--accent);font-weight:600}
+
+/* ---------- 업무 고르기: AS / 마감 지원 (2026-11-26) — 두 업무를 같은 무게로 나눠 보인다 ---------- */
+.brand{margin-right:0}
+.space{display:inline-flex;padding:3px;border-radius:10px;background:var(--tint);border:1px solid var(--line);margin-right:auto}
+.space button{border:0;background:none;padding:6px 14px;border-radius:7px;color:var(--ink-2);font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.space button[aria-pressed="true"]{background:var(--brand);color:var(--brand-ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.space em{font-style:normal;font-size:11px;font-weight:700;min-width:18px;line-height:18px;padding:0 5px;border-radius:9px;background:var(--sheet);color:var(--accent);text-align:center}
+.space em:empty{display:none}
+.space button[aria-pressed="true"] em{background:var(--brand-ink);color:var(--brand)}
+@media (max-width:720px){
+  .bar .space{margin-left:auto;margin-right:0}
+  .space button{padding:7px 12px;font-size:14px}
+}
+@media (max-width:420px){.bar .brand span{display:none}}
+
+/* 마감 지원: 오늘 내 현장 (현장팀이 휴대폰으로 보는 카드) */
+.today{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-bottom:24px}
+@media (max-width:720px){.today{grid-template-columns:minmax(0,1fr)}}
+.tcard{background:var(--sheet);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.tcard.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset}
+.tcard-top{padding:16px 16px 12px;border:0;background:none;text-align:left;display:flex;flex-direction:column;gap:6px;color:var(--ink)}
+.tcard-top .when{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.tcard-top b{font-size:18px;font-weight:700;letter-spacing:-.01em;line-height:1.35}
+.tcard-top .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.codes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.codes div{background:var(--sheet);padding:9px 16px}
+.codes small{display:block;font-size:11px;color:var(--ink-3)}
+.codes span{font-family:var(--f-mono);font-size:15px;font-weight:500;color:var(--ink);word-break:break-all}
+.tcard-act{display:flex;gap:8px;padding:12px 16px 14px;align-items:center;flex-wrap:wrap}
+.tcard-act .btn{flex:1;justify-content:center;padding:12px;border-radius:10px;font-size:15px;font-weight:600}
+.tcard-act .btn.icon{flex:none;width:48px;padding:12px 0}
+.tcard-act svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.clock{font-variant-numeric:tabular-nums;font-weight:700}
+.tline{display:flex;gap:0;margin:0 16px 12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tline > div{flex:1;padding:8px 10px;text-align:center;background:var(--tint)}
+.tline > div + div{border-left:1px solid var(--line)}
+.tline small{display:block;font-size:11px;color:var(--ink-3)}
+.tline b{font-size:15px;font-variant-numeric:tabular-nums}
+.tline .on{background:var(--accent-soft)}
+.occ{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line-2);color:var(--ink-2);white-space:nowrap}
+.occ.yes{border-color:var(--brand);color:var(--accent);background:var(--accent-soft)}
+.occ::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.tnote{font-size:13px;color:var(--ink);background:var(--tint);border-radius:8px;padding:7px 10px;margin:0}
+.tnote::before{content:"시간 · ";font-weight:700;color:var(--accent)}
+
+/* 이번 달 한도 (종일 기준 5일) */
+.meter{display:flex;flex-direction:column;gap:5px;min-width:0}
+.meter .mh{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-2)}
+.meter .mh b{color:var(--ink);font-variant-numeric:tabular-nums}
+.meter .mbar{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}
+.meter .mbar i{height:7px;background:var(--line);border-radius:2px}
+.meter .mbar i.on{background:var(--brand)}
+.meter.full .mbar i.on{background:var(--ink-2)}
+.meter.full .mh b{color:var(--ink)}
+.limit{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;background:var(--ink-2);color:var(--sheet);white-space:nowrap}
+.crewlim{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.crewlim > div{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.crewlim .nm{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.crewlim .nm b{font-size:15px}
+
+/* 미마감 */
+.unf{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.unf li{border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:8px;padding:10px 12px;background:var(--sheet);display:flex;flex-direction:column;gap:6px}
+.unf li.ok{border-left-color:var(--line-2);color:var(--ink-3)}
+.unf li.ok .ut{text-decoration:line-through;text-decoration-color:var(--line-2)}
+.unf .ut{white-space:pre-wrap;word-break:break-word;font-size:14px}
+.unf .um{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--ink-3);align-items:center}
+.unf .um button{border:0;background:none;padding:0;color:var(--accent);font-size:12px;font-weight:600}
+.unf .uph{display:flex;gap:6px;flex-wrap:wrap}
+.unf .uph a{display:block;width:72px;height:72px;border-radius:6px;overflow:hidden;background:var(--tint);border:1px solid var(--line)}
+.unf .uph img{width:100%;height:100%;object-fit:cover;display:block}
+.unf-in{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.unf-in textarea{border:1px solid var(--line-2);border-radius:var(--r);padding:10px 12px;background:var(--sheet);width:100%;min-height:72px;resize:vertical;font-size:15px}
+.unf-in .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.unf-in .pick{font-size:13px;color:var(--ink-2);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.unf-in .pick input{display:none}
+.sendbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--accent-soft);border:1px solid var(--brand)}
+.sendbar span{font-size:13px;font-weight:600}
+
+/* 작업 불가 */
+.ng-box{margin-top:16px;border-color:var(--ink-3)}
+.ng-flag{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--ink-2);color:var(--sheet);white-space:nowrap}
+.ng-note{background:var(--tint);border:1px solid var(--line-2);border-radius:var(--r);padding:12px 14px;margin-top:12px}
+.ng-note b{display:block;margin-bottom:2px}
+.ng-note span{font-size:13px;color:var(--ink-2)}
+
+/* 시간 입력 줄 (진입·퇴거) */
+.tpick{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.tpick .fld{flex:1;min-width:130px}
+.tpick input[type=time]{font-size:18px;font-variant-numeric:tabular-nums;padding:8px 10px}
+.sms{display:flex;gap:6px;flex-wrap:wrap}
+
+/* 일정: 날짜별 묶음 */
+.dgroup{margin-bottom:18px}
+.dgroup h3{font-size:13px;font-weight:700;color:var(--ink-2);margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+.dgroup h3 em{font-style:normal;font-weight:500;color:var(--ink-3)}
+.dgroup h3.is-today{color:var(--accent)}
+.srow{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--sheet);border-radius:10px;padding:11px 14px;margin-bottom:6px;color:var(--ink)}
+.srow:hover{border-color:var(--ink-3)}
+.srow .sl{font-size:12px;font-weight:700;color:var(--accent)}
+.srow .sm{min-width:0;display:flex;flex-direction:column}
+.srow .sm b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow .sm small{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media (max-width:640px){.kpis.k3{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.k3 .kpi:first-child{grid-column:1/-1}}
+.srow .amt{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;min-width:76px;text-align:right}
+.srow .sr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:720px){.srow{grid-template-columns:52px minmax(0,1fr);padding:12px}.srow .sr{grid-column:2;justify-content:flex-start}.srow .amt{margin-left:auto;min-width:0}}
+.sup-steps{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.work-text{white-space:pre-wrap;word-break:break-word;font-size:14px;line-height:1.7;margin:0;background:var(--tint);border-radius:var(--r);padding:12px 14px}
+.chips.big .chip span{padding:9px 16px;font-size:14px;white-space:nowrap}
+.unf-in .pick svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round}
+a.btn{text-decoration:none;color:var(--ink)}
+a.btn.primary{color:var(--brand-ink)}
+textarea.work{min-height:180px;font-size:15px;line-height:1.7}
+@media (max-width:720px){.fld input,.fld textarea,.fld select,.unf-in textarea,.note-in textarea{font-size:16px}.form-sec{border-radius:12px}.chips.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.chips.big .chip span{display:block;text-align:center;padding:10px 6px}.ssec-head > div{width:100%}}
 </style>
 <link rel="stylesheet" href="mobile.css?v=4">
 </head>
 <body>
 <header class="bar">
   <div class="bar-in">
-    <div class="brand"><img src="logo.png" alt="홈루덴스" width="142" height="20"><span>AS 진행관리</span></div>
+    <div class="brand"><img src="logo.png" alt="홈루덴스" width="142" height="20"><span>현장지원포털</span></div>
+    <div class="space" id="space" role="group" aria-label="업무 고르기" hidden>
+      <button type="button" data-space="sup">마감 지원<em id="sp-sup"></em></button>
+      <button type="button" data-space="as">AS<em id="sp-as"></em></button>
+    </div>
     <nav class="tabs" id="nav" aria-label="화면" hidden>
-      <button class="tab" data-view="list">현황판</button>
-      <button class="tab" data-view="people">담당자별</button>
-      <button class="tab" data-view="guide">처리 기준</button>
+      <button class="tab" data-view="support" data-sp="sup">오늘 · 현황</button>
+      <button class="tab" data-view="ssched" data-sp="sup">일정</button>
+      <button class="tab" data-view="smonth" data-sp="sup">월별 · 한도</button>
+      <button class="tab" data-view="list" data-sp="as">AS 현황판</button>
+      <button class="tab" data-view="people" data-sp="as">담당자별</button>
+      <button class="tab" data-view="guide" data-sp="as">처리 기준</button>
     </nav>
     <button class="btn primary" id="btn-new" hidden>+ AS 접수</button>
     <div class="who" id="who" hidden><span id="who-email"></span><button class="btn ghost" id="btn-push" hidden aria-pressed="false">알림 받기</button><button class="btn ghost" id="btn-logout">로그아웃</button></div>
@@ -393,10 +570,14 @@ button.step:disabled{cursor:default;color:inherit}
 <main class="wrap" id="app"></main>
 <div class="toast" id="toast" hidden></div>
 <nav class="mtab" id="mtab" aria-label="휴대폰 메뉴" hidden>
-  <button type="button" data-mv="list"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>현황판<em id="mt-badge"></em></button>
-  <button type="button" data-mv="people"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14.6c2 .8 3.3 2.6 4 5.4"/></svg>담당자별</button>
-  <button type="button" data-mv="edit" class="plus" id="mt-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>AS 접수</button>
-  <button type="button" data-mv="guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>처리 기준</button>
+  <button type="button" data-mv="list" data-sp="as"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>AS 현황판<em id="mt-badge"></em></button>
+  <button type="button" data-mv="people" data-sp="as"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M17.5 14.6c2 .8 3.3 2.6 4 5.4"/></svg>담당자별</button>
+  <button type="button" data-mv="edit" data-sp="as" class="plus" id="mt-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>AS 접수</button>
+  <button type="button" data-mv="guide" data-sp="as"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>처리 기준</button>
+  <button type="button" data-mv="support" data-sp="sup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>오늘<em id="mt-sbadge"></em></button>
+  <button type="button" data-mv="ssched" data-sp="sup"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>일정</button>
+  <button type="button" data-mv="sedit" data-sp="sup" class="plus" id="mt-snew"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>지원 요청</button>
+  <button type="button" data-mv="smonth" data-sp="sup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-5M12 16V7M17 16v-8"/></svg><span class="lb">월별 · 한도</span></button>
   <button type="button" data-mv="me"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"/></svg>내 정보</button>
 </nav>
 

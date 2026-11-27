@@ -1,6 +1,6 @@
 {
-  "name": "홈루덴스 AS 진행관리",
-  "short_name": "AS 진행관리",
+  "name": "홈루덴스 현장지원포털",
+  "short_name": "현장지원포털",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
