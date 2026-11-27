@@ -61,7 +61,7 @@ const SECTIONS = [
 
 /* ---------- 상태 ---------- */
 const S = {
-  view:'list', id:null, tickets:[], loaded:false, supports:[], supOffline:false,
+  view:'list', id:null, crewEmails:new Set(), tickets:[], loaded:false, supports:[], supOffline:false,
   f:{group:'전체', stage:'진행 중', q:'', mine:false, alert:'', owner:''},
   me:{isAdmin:false, name:''}, members:[], staff:false,
   session:null, authReady:false, email:null, uid:null, offline:false,
@@ -1148,7 +1148,8 @@ const myMember = () => S.members.find(x=>x.email===S.email);
 /** 배정은 본부장·부대표·대표와 관리자 */
 const canAssign = () => S.me.isAdmin || /^(본부장|부대표|대표)/.test(myMember()?.title||'');
 /** 현장팀 = 직원 명단에서 부서 이름에 '현장'이 들어간 재직자 */
-const crew = () => S.members.filter(m=>String(m.dept||'').includes('현장') && normStatus(m.status)==='재직').sort((a,b)=>a.name.localeCompare(b.name,'ko'));
+/** 현장팀 = settings 'support_crew' 명단(관리자가 정함, 2026-11-27) + 부서에 '현장'이 들어간 사람. 현장팀 분들은 디자인팀 소속이라 명단을 따로 둔다. */
+const crew = () => S.members.filter(m=>(S.crewEmails.has(m.email) || String(m.dept||'').includes('현장')) && normStatus(m.status)==='재직').sort((a,b)=>a.name.localeCompare(b.name,'ko'));
 const isCrew = () => crew().some(m=>m.email===S.email);
 /** 월별 비용·현장팀 한도는 배정하는 사람(본부장·부대표·대표·관리자)과 현장팀만 본다 (2026-11-26). 요청하는 디자이너에게는 숨긴다. */
 const canSeeLimit = () => canAssign() || isCrew();
@@ -2016,10 +2017,12 @@ let api = {
     await api.supLoad();
   },
   async loadMembers(){
-    const [emp, adm] = await Promise.all([
+    const [emp, adm, cr] = await Promise.all([
       sb.from('employees').select('email,name,dept,title,status,synced_at'),
-      sb.from('app_admins').select('email')
+      sb.from('app_admins').select('email'),
+      sb.from('settings').select('value').eq('key','support_crew').maybeSingle()
     ]);
+    S.crewEmails = new Set(((cr.data && cr.data.value && cr.data.value.emails) || []).map(e=>String(e).toLowerCase()));
     if(emp.error) throw emp.error;
     if(adm.error) throw adm.error;
     const admins = new Set(adm.data.map(a=>a.email));
