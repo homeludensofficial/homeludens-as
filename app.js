@@ -1861,16 +1861,12 @@ function renderSupDoc(){
   app.querySelector('[data-act="adj-ok"]')?.addEventListener('click',()=>applyChange(s, s.change, false));
   app.querySelector('[data-act="adj-no"]')?.addEventListener('click',()=>save([{at:now(), by:S.email, kind:'note', text:`일정 조정 어려움 (${whenLbl(ch.date, ch.slot)})`}], {change:null, changeLast:{...ch, result:'no', answeredBy:S.email, answeredAt:now()}}, '어렵다고 답했습니다. 요청한 분께 알림이 갑니다.'));
   app.querySelector('[data-act="adj-withdraw"]')?.addEventListener('click',()=>save([{at:now(), by:S.email, kind:'note', text:'일정 조정 요청 거둠'}], {change:null, changeLast:{...ch, result:'withdrawn'}}, '조정 요청을 거뒀습니다.'));
-  // 퇴거 · 작업 완료: 걸린 시간으로 실제 작업 시간을 먼저 골라 준다 (4시간 30분 넘으면 종일)
+  // 퇴거 · 작업 완료: 실제 작업 시간은 요청한 시간이 골라져 있고, 현장팀이 직접 바꾼다.
+  // (걸린 시간으로 종일을 자동으로 고르는 것은 2026-11-28 끔. 한 달 써 본 뒤 회의로 정함)
   const df = app.querySelector('#done-f');
   if(df){
-    const sync = (auto) => {
-      const a = df.querySelector('#done-a').value, l = df.querySelector('#done-l').value;
-      if(auto && a && l){ const m = durMin(atTime(todayStr(), a), atTime(todayStr(), l)); if(m>0){ const pick = m>270 ? 'full' : 'half'; const r = df.querySelector(`[name="done-t"][value="${pick}"]`); if(r) r.checked = true; } }
-      const t = df.querySelector('[name="done-t"]:checked')?.value; df.querySelector('#done-hint').classList.toggle('over', t!==s.tier);
-    };
-    df.querySelector('#done-a').addEventListener('change',()=>sync(true)); df.querySelector('#done-l').addEventListener('change',()=>sync(true));
-    df.addEventListener('change', e=>{ if(e.target.name==='done-t') sync(false); }); sync(true);
+    const sync = () => { const t = df.querySelector('[name="done-t"]:checked')?.value; df.querySelector('#done-hint').classList.toggle('over', t!==s.tier); };
+    df.addEventListener('change', e=>{ if(e.target.name==='done-t') sync(); }); sync();
     df.addEventListener('submit', e=>{
       e.preventDefault();
       const t = df.querySelector('[name="done-t"]:checked')?.value || s.tier, note = df.querySelector('#done-n').value.trim();
