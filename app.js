@@ -1211,12 +1211,12 @@ function freeSlots(email, date, tier, selfId){
   const u = usedSlots(email, date, selfId);
   return tier==='full' ? (u.size ? [] : ['full']) : ['am','pm'].filter(x=>!u.has(x));
 }
-/** 배정할 날짜 후보: 희망 날짜(오늘 이후), 없으면 앞으로 5일(일요일 빼고) */
+/** 배정할 날짜 후보: 희망 날짜(오늘 이후), 없으면 앞으로 5일 (일요일 포함, 2026-11-28) */
 function supDates(s){
   const p = toArr(s.prefDates).filter(d=>d>=todayStr()).sort();
   if(p.length) return p;
   const out = []; let d = todayStr();
-  while(out.length<5){ d = addDays(d,1); if(new Date(d+'T00:00:00').getDay()!==0) out.push(d); }
+  while(out.length<5){ d = addDays(d,1); out.push(d); }
   return out;
 }
 /** 추천 순서: 희망 날짜·시간대에 비어 있는 사람 → 이번 달 지원이 적은 사람. 한도가 찬 사람은 맨 뒤. */
@@ -1542,7 +1542,7 @@ function renderSupMyCost(){
 /* 마감 지원 요청 / 수정 */
 function supDateChoices(cur){
   const out = []; let d = todayStr();
-  while(out.length<12){ d = addDays(d,1); if(new Date(d+'T00:00:00').getDay()!==0) out.push(d); }
+  while(out.length<14){ d = addDays(d,1); out.push(d); }  // 앞으로 2주, 일요일 포함
   toArr(cur).forEach(x=>{ if(!out.includes(x)) out.unshift(x); });
   return out.sort();
 }
