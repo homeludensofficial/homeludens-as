@@ -1301,6 +1301,25 @@ async function assignSupport(id, email, date, slot){
     go('sdoc', id);
   }catch(e){ toast(supErr(e)); render(); }
 }
+/** 확인 창 (2026-12-03): 한 번 눌러 바로 저장되던 것(잡기·진입 체크)을 한 번 더 묻는다.
+ *  화면 가운데에 띄우고, '예' 버튼은 잠깐 뒤에 눌리게 한다 (같은 자리를 두 번 눌러 넘어가는 것 막기). */
+function askConfirm({title, body, ok, cancel}){
+  return new Promise(res=>{
+    document.querySelector('.ask')?.remove();
+    const w = document.createElement('div'); w.className = 'ask'; w.setAttribute('role','dialog'); w.setAttribute('aria-modal','true'); w.setAttribute('aria-label', title);
+    w.innerHTML = `<div class="ask-box"><h3>${esc(title)}</h3>${body||''}<div class="ask-act"><button type="button" class="btn" data-no>${esc(cancel||'아니요')}</button><button type="button" class="btn primary" data-yes disabled>${esc(ok||'확인')}</button></div></div>`;
+    const key = e => { if(e.key==='Escape') done(false); };
+    const done = v => { w.remove(); document.removeEventListener('keydown', key); res(v); };
+    w.addEventListener('click', e=>{ if(e.target===w || e.target.closest('[data-no]')) done(false); else if(e.target.closest('[data-yes]:not([disabled])')) done(true); });
+    document.addEventListener('keydown', key);
+    document.body.appendChild(w);
+    w.querySelector('[data-no]').focus();
+    setTimeout(()=>{ const y = w.querySelector('[data-yes]'); if(y) y.disabled = false; }, 500);
+  });
+}
+const askRows = rows => `<dl class="ask-kv">${rows.filter(r=>r[1]).map(([k,v])=>`<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
+let supBusy = false;   // 저장 중 두 번 눌림 막기
+
 /** 현장팀이 직접 잡기 (2026-11-27): 요청 알림을 보고 먼저 누른 사람이 맡는다. 아무도 안 잡으면 본부장이 배정.
  *  두 사람이 거의 같이 누르면 DB(support.sql check_support_claim)가 뒤에 누른 쪽을 막는다. */
 function myClaimOpts(s){
@@ -1311,7 +1330,13 @@ async function claimSupport(id, date, slot){
   const s = S.supports.find(x=>x._id===id), me = S.email;
   if(!s || supStage(s)!=='배정 대기'){ toast('이미 다른 분이 잡은 요청입니다.'); render(); return; }
   if(overLimit(me, date, s.tier, id)){ toast(`이번 달 한도(종일 기준 ${SUP_LIMIT}일)가 찼습니다.`); render(); return; }
+  if(supBusy) return;
+  const yes = await askConfirm({title:'이 현장을 맡을까요?', ok:'네, 제가 갈게요', cancel:'아니요',
+    body: askRows([['현장', supTitle(s)], ['날짜', whenLbl(date, slot)], ['작업 시간', tierOf(s)[1]], ['요청', nameOf(s.createdBy)]])
+      + '<p class="ask-note">맡으면 요청한 분께 바로 알림이 갑니다. 잘못 맡았으면 진입 전까지 \'맡은 것 내려놓기\'로 되돌릴 수 있습니다.</p>'});
+  if(!yes) return;
   const at = new Date().toISOString();
+  supBusy = true;
   try{
     await api.supUpdate(id, [{at, by:me, kind:'stage', text:`직접 잡음 → ${proName(me)} ${whenLbl(date,slot)}`}],
       {stage:'배정 완료', assigneeEmail:me, workDate:date, workSlot:slot, assignedBy:me, assignedAt:at, claimedAt:at, assignNotified:true, change:null});
@@ -1320,17 +1345,61 @@ async function claimSupport(id, date, slot){
   }catch(e){
     if(/이미/.test(e?.message||'')){ toast('다른 분이 먼저 잡았습니다.'); await api.supLoad?.(); render(); }
     else { toast(supErr(e)); render(); }
-  }
+  }finally{ supBusy = false; }
+}
+/** 맡은 것 내려놓기 (2026-12-03): 직접 잡은 사람이 진입 전까지. 배정 대기로 돌아가 다른 분이 다시 잡을 수 있다.
+ *  요청한 분·배정하는 분·현장팀에게 알림 (support.sql). 본부장이 배정한 건은 일정 조정이나 본부장께 요청. */
+const canRelease = s => !S.offline && supStage(s)==='배정 완료' && !s.arriveAt && s.assigneeEmail===S.email && !!s.claimedAt && s.assignedBy===S.email;
+async function releaseSupport(s){
+  if(supBusy || !canRelease(s)) return;
+  const yes = await askConfirm({title:'맡은 것을 내려놓을까요?', ok:'내려놓기', cancel:'아니요',
+    body: askRows([['현장', supTitle(s)], ['날짜', whenLbl(s.workDate, workSlotOf(s))]])
+      + '<p class="ask-note">다시 \'잡을 수 있는 요청\'으로 돌아가고, 요청한 분과 현장팀에 알림이 갑니다.</p>'});
+  if(!yes) return;
+  supBusy = true;
+  try{
+    await api.supUpdate(s._id, [{at:new Date().toISOString(), by:S.email, kind:'stage', text:`맡은 것 내려놓음 (${proName(S.email)} ${whenLbl(s.workDate, workSlotOf(s))}) → 배정 대기`}],
+      {stage:'배정 대기', assigneeEmail:null, workDate:null, workSlot:null, assignedBy:null, assignedAt:null, claimedAt:null, assignNotified:false, change:null, releasedAt:new Date().toISOString(), releasedBy:S.email});
+    S.supNotice = null;
+    toast('내려놓았습니다. 다시 잡을 수 있는 요청으로 돌아갔습니다.');
+    go('support');
+  }catch(e){ toast(supErr(e)); render(); }
+  finally{ supBusy = false; }
 }
 /** 진입 체크: 시각을 남기고, 현장 담당자에게 앱 알림(자동) + 카톡·문자 안내 */
 async function checkArrive(s, t){
+  if(supBusy) return;
   const at = atTime(todayStr(), t||nowHM());
+  const who = [nameOnly(s.contact), nameOnly(s.contact2)].filter(Boolean).join(' · ') || nameOf(s.createdBy);
+  const yes = await askConfirm({title:'현장에 도착하셨나요?', ok:`${hm(at)} 진입 체크`, cancel:'아직이에요',
+    body: askRows([['현장', supTitle(s)], ['진입 시각', hm(at)], ['알림 받는 분', who]])
+      + '<p class="ask-note">체크하면 현장 담당자에게 바로 알림이 갑니다.</p>'});
+  if(!yes) return;
+  supBusy = true;
   try{
     await api.supUpdate(s._id, [{at:new Date().toISOString(), by:S.email, kind:'stage', text:`현장 진입 ${hm(at)}`}], {arriveAt:at, arriveBy:S.email});
     S.supNotice = {id:s._id, kind:'arrive'};
     toast(`진입 ${hm(at)} 체크했습니다. 현장 담당자에게 앱 알림이 갑니다.`);
     go('sdoc', s._id);
   }catch(e){ toast(supErr(e)); }
+  finally{ supBusy = false; }
+}
+/** 진입 체크 취소 (2026-12-03): 잘못 눌렀을 때. 퇴거 전까지, 맡은 사람이나 배정하는 사람이. 현장 담당자에게 취소 알림 (support.sql). */
+const canUnarrive = s => !S.offline && supStage(s)==='배정 완료' && !!s.arriveAt && !s.leaveAt && (s.assigneeEmail===S.email || canAssign());
+async function undoArrive(s){
+  if(supBusy || !canUnarrive(s)) return;
+  const yes = await askConfirm({title:'진입 체크를 취소할까요?', ok:'진입 체크 취소', cancel:'아니요',
+    body: askRows([['현장', supTitle(s)], ['체크한 시각', hm(s.arriveAt)]])
+      + '<p class="ask-note">진입 전 상태로 돌아가고, 현장 담당자에게 잘못 눌렀다는 알림이 갑니다. 도착하면 다시 체크해 주세요.</p>'});
+  if(!yes) return;
+  supBusy = true;
+  try{
+    await api.supUpdate(s._id, [{at:new Date().toISOString(), by:S.email, kind:'stage', text:`진입 체크 취소 (${hm(s.arriveAt)} · 잘못 누름)`}], {arriveAt:null, arriveBy:null, arriveUndoAt:new Date().toISOString()});
+    S.supNotice = null; S.doneOpen = false;
+    toast('진입 체크를 취소했습니다.');
+    render();
+  }catch(e){ toast(supErr(e)); }
+  finally{ supBusy = false; }
 }
 
 /* ---------- 마감 지원 화면 공통 조각 ---------- */
@@ -1404,9 +1473,9 @@ function bindSupCommon(){
     el.addEventListener('keydown',e=>{ if(e.key==='Enter') go('sdoc',el.dataset.sopen); });
   });
   app.querySelectorAll('[data-assign]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); b.disabled = true; assignSupport(b.dataset.assign, b.dataset.who, b.dataset.date, b.dataset.slot); }));
-  app.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); b.disabled = true; claimSupport(b.dataset.claim, b.dataset.date, b.dataset.slot); }));
+  app.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click',e=>{ e.stopPropagation(); claimSupport(b.dataset.claim, b.dataset.date, b.dataset.slot); }));
   app.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',()=>sendTeamKakao([S.supports.find(x=>x._id===b.dataset.team)].filter(Boolean))));
-  app.querySelectorAll('[data-arrive]').forEach(b=>b.addEventListener('click',()=>{ const s = S.supports.find(x=>x._id===b.dataset.arrive); if(s){ b.disabled = true; checkArrive(s); } }));
+  app.querySelectorAll('[data-arrive]').forEach(b=>b.addEventListener('click',()=>{ const s = S.supports.find(x=>x._id===b.dataset.arrive); if(s) checkArrive(s); }));
   app.querySelectorAll('[data-leave-go]').forEach(b=>b.addEventListener('click',()=>{ S.doneOpen = true; go('sdoc', b.dataset.leaveGo); S.doneOpen = true; render(); app.querySelector('#done-f')?.scrollIntoView({block:'center'}); }));
   app.querySelectorAll('[data-unf-go]').forEach(b=>b.addEventListener('click',()=>{ go('sdoc', b.dataset.unfGo); const t = app.querySelector('#unf-t'); t?.scrollIntoView({block:'center'}); t?.focus(); }));
 }
@@ -1754,6 +1823,8 @@ function renderSupDoc(){
       </div>
       ${supLive(s)?`<div class="steps sup-steps" role="list">${stepsHTML}</div><div class="step-sub"><span>${subLine}${s.doneAt?` · 완료 ${esc(s.doneAt)}`:''}</span></div>`
       : ng ? '' : `<p class="guide" style="margin-top:12px"><b>취소된 요청입니다.</b> 비용에 잡히지 않습니다.</p>`}
+      ${canRelease(s)?`<p class="undo-line">직접 맡은 현장입니다. 잘못 맡았다면 <button type="button" class="linkish" data-act="release">맡은 것 내려놓기</button></p>`:''}
+      ${canUnarrive(s)?`<p class="undo-line">${esc(hm(s.arriveAt))} 진입으로 체크돼 있습니다. 잘못 눌렀다면 <button type="button" class="linkish" data-act="unarrive">진입 체크 취소</button></p>`:''}
     </div>
     ${canArrive && isAssignee ? `<form class="form-sec adj" id="arr-f"><h2>현장 도착하면 진입 체크</h2>
       <p class="guide">체크하면 현장 담당자(${esc([nameOnly(s.contact), nameOnly(s.contact2)].filter(Boolean).join(' · ')||nameOf(s.createdBy))})에게 바로 알림이 갑니다. 늦게 누르면 시각을 고쳐 주세요.</p>
@@ -1824,7 +1895,7 @@ function renderSupDoc(){
   app.querySelector('[data-act="ng-close"]')?.addEventListener('click',()=>{ S.ngOpen = false; render(); });
   app.querySelectorAll('[data-act="unf-focus"]').forEach(b=>b.addEventListener('click',()=>{ const t = app.querySelector('#unf-t'); t?.scrollIntoView({behavior:'smooth', block:'center'}); t?.focus(); }));
   // 진입 체크: 아래 고정 버튼은 지금 시각으로 바로, 위 칸은 고친 시각으로
-  app.querySelectorAll('[data-act="arrive"]').forEach(b=>b.addEventListener('click',()=>{ b.disabled = true; checkArrive(s, app.querySelector('#arr-t')?.value); }));
+  app.querySelectorAll('[data-act="arrive"]').forEach(b=>b.addEventListener('click',()=>checkArrive(s, app.querySelector('#arr-t')?.value)));
   app.querySelector('#arr-f')?.addEventListener('submit',e=>{ e.preventDefault(); checkArrive(s, app.querySelector('#arr-t').value); });
   // 카톡·문자 안내
   app.querySelector('[data-act="nt-kakao"]')?.addEventListener('click',()=>sendKakao(app.querySelector('.notify-msg')?.textContent||''));
@@ -1933,7 +2004,9 @@ function renderSupDoc(){
   app.querySelector('[data-act="sasg-kakao"]')?.addEventListener('click',async()=>{ if(await sendKakao(assignMsg(s))) save([{at:now(), by:S.email, kind:'note', text:'카톡 배정 문구 보냄'}], {assignNotified:true}, '보낸 것으로 기록했습니다.'); });
   app.querySelector('[data-act="sasg-skip"]')?.addEventListener('click',()=>save([], {assignNotified:'skip'}, '안내를 닫았습니다.'));
   app.querySelectorAll('.slot:not([disabled])').forEach(b=>b.addEventListener('click',()=>{ b.disabled = true; assignSupport(s._id, b.dataset.who, b.dataset.date, b.dataset.slot); }));
-  app.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click',()=>{ b.disabled = true; claimSupport(s._id, b.dataset.date, b.dataset.slot); }));
+  app.querySelectorAll('[data-claim]').forEach(b=>b.addEventListener('click',()=>claimSupport(s._id, b.dataset.date, b.dataset.slot)));
+  app.querySelectorAll('[data-act="release"]').forEach(b=>b.addEventListener('click',()=>releaseSupport(s)));
+  app.querySelectorAll('[data-act="unarrive"]').forEach(b=>b.addEventListener('click',()=>undoArrive(s)));
   app.querySelector('[data-act="scancel"]')?.addEventListener('click',()=>{ S.confirmDel = true; render(); });
   app.querySelector('[data-act="scancel-no"]')?.addEventListener('click',()=>{ S.confirmDel = false; render(); });
   app.querySelector('[data-act="scancel-yes"]')?.addEventListener('click',()=>{ S.confirmDel = false; save([{at:now(), by:S.email, kind:'stage', text:'요청 취소'}], {stage:SUP_CANCEL, change:null}, '요청을 취소했습니다.'); });

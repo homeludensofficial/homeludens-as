@@ -513,6 +513,20 @@ button.scard{text-align:left;cursor:pointer}
 .ng-note b{display:block;margin-bottom:2px}
 .ng-note span{font-size:13px;color:var(--ink-2)}
 
+/* 확인 창 (잡기·진입 체크·되돌리기) */
+.ask{position:fixed;inset:0;z-index:60;background:rgba(20,24,30,.48);display:flex;align-items:center;justify-content:center;padding:20px}
+.ask-box{background:var(--sheet);border-radius:16px;padding:22px 20px 18px;width:min(400px,100%);box-shadow:0 12px 40px rgba(0,0,0,.22)}
+.ask-box h3{margin:0 0 14px;font-size:18px}
+.ask-kv{margin:0;border-top:1px solid var(--line)}
+.ask-kv div{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.ask-kv dt{font-size:13px;color:var(--ink-3)}
+.ask-kv dd{margin:0;font-weight:600;word-break:keep-all}
+.ask-note{font-size:13px;color:var(--ink-2);margin:12px 0 0;line-height:1.55}
+.ask-act{display:grid;grid-template-columns:1fr 1.4fr;gap:8px;margin-top:18px}
+.ask-act .btn{justify-content:center;padding:13px 10px;font-size:15px;border-radius:10px;white-space:normal}
+.ask-act .btn[disabled]{opacity:.55}
+.undo-line{font-size:13px;color:var(--ink-2);margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--line-2)}
+.undo-line .linkish{font-size:14px;padding:6px 2px}
 /* 시간 입력 줄 (진입·퇴거) */
 .tpick{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .tpick .fld{flex:1;min-width:130px}
