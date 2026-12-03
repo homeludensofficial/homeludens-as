@@ -513,6 +513,12 @@ button.scard{text-align:left;cursor:pointer}
 .ng-note b{display:block;margin-bottom:2px}
 .ng-note span{font-size:13px;color:var(--ink-2)}
 
+/* 로고 = 첫 화면으로 가는 버튼 · 숫자 칸 = 누르면 현장 목록 */
+button.brand{border:0;background:none;padding:0;cursor:pointer;font:inherit;color:inherit;text-align:left}
+button.kpi{border:0;text-align:left;cursor:pointer;font:inherit;color:inherit;border-radius:0}
+button.kpi:hover{background:var(--tint)}
+button.kpi[aria-pressed="true"]{background:var(--tint);box-shadow:inset 0 -3px 0 var(--brand)}
+.kpi-list{margin-top:-8px}
 /* 확인 창 (잡기·진입 체크·되돌리기) */
 .ask{position:fixed;inset:0;z-index:60;background:rgba(20,24,30,.48);display:flex;align-items:center;justify-content:center;padding:20px}
 .ask-box{background:var(--sheet);border-radius:16px;padding:22px 20px 18px;width:min(400px,100%);box-shadow:0 12px 40px rgba(0,0,0,.22)}
@@ -563,7 +569,7 @@ textarea.work{min-height:180px;font-size:15px;line-height:1.7}
 <body>
 <header class="bar">
   <div class="bar-in">
-    <div class="brand"><img src="logo.png" alt="홈루덴스" width="142" height="20"><span>현장지원포털</span></div>
+    <button type="button" class="brand" id="brand-home" title="첫 화면으로"><img src="logo.png" alt="홈루덴스" width="142" height="20"><span>현장지원포털</span></button>
     <div class="space" id="space" role="group" aria-label="업무 고르기" hidden>
       <button type="button" data-space="sup">마감 지원<em id="sp-sup"></em></button>
       <button type="button" data-space="as">AS<em id="sp-as"></em></button>

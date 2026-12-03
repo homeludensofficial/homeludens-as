@@ -273,12 +273,15 @@ function setSpace(sp){ S.space = sp; try{ localStorage.setItem('hl-space', sp); 
 function go(view,id){
   if(view!=='me') setSpace(spaceOf(view));
   if(!(view==='sdoc' && id===S.id)) S.supNotice = S.supNotice && S.supNotice.id===id ? S.supNotice : null;
+  if(view!=='support' && view!=='sdoc') S.supKpi = null;
   S.view=view; S.id=id||null; S.confirmDel=false; S.editLog=null; S.adjOpen=false; S.doneOpen=false; S.ngOpen=false;
   const h = view==='doc' && id ? '#'+id : view==='sdoc' && id ? '#s-'+id : '';
   if(location.hash!==h) history.replaceState(null,'',location.pathname+location.search+h);
   render(); window.scrollTo(0,0);
 }
 document.querySelectorAll('.tab[data-view]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+// 로고를 누르면 지금 보는 업무(마감 지원 / AS)의 첫 화면으로 (2026-12-03)
+document.getElementById('brand-home').addEventListener('click',()=>{ S.supKpi = null; go((S.space||'sup')==='sup' ? 'support' : 'list'); });
 document.getElementById('btn-new').addEventListener('click',()=>go(S.space==='sup'?'sedit':'edit'));
 document.querySelectorAll('#space [data-space]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.space==='sup'?'support':'list')));
 document.querySelectorAll('#mtab [data-mv]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.mv)));
@@ -1452,7 +1455,7 @@ function waitCardHTML(s, assign){
 function srowHTML(s, opt={}){
   const un = openUnf(s).length;
   return `<button type="button" class="srow" data-sopen="${esc(s._id)}">
-    <span class="sl">${esc(opt.date ? dayLbl(s.workDate) : SLOT[workSlotOf(s)])}</span>
+    <span class="sl">${esc(!s.workDate ? '배정 전' : opt.date ? dayLbl(s.workDate) : SLOT[workSlotOf(s)])}</span>
     <span class="sm"><b>${esc(supTitle(s))}${s.pyeong?` · ${esc(s.pyeong)}평`:''}</b><small>${esc([proName(s.assigneeEmail)||'배정 전', '요청 '+nameOf(s.createdBy), tierOf(s)[1], s.timeNote].filter(Boolean).join(' · '))}</small></span>
     <span class="sr">${occHTML(s)}${s.change?'<span class="flag hot">조정 요청</span>':''}${un?`<span class="flag hot">미마감 ${un}</span>`:''}${supPill(s)}${opt.amt?`<b class="amt">${supAmt(s)?won(supAmt(s))+'원':'0원'}</b>`:''}</span>
   </button>`;
@@ -1499,6 +1502,10 @@ function renderSupport(){
   const guard = supBodyGuard();
   const crewMe = isCrew();
   const week = sched.filter(s=>s.workDate>=todayStr() && s.workDate<addDays(todayStr(),7));
+  // 숫자 칸을 누르면 그 현장들을 바로 아래에 보여 준다 (2026-12-03). 줄을 누르면 그 현장이 열린다.
+  const byDate = (x,y) => String(x.workDate||'9').localeCompare(String(y.workDate||'9'));
+  const KPI = [['wait','배정 대기',wait], ['week','앞으로 7일 예정',week], ['work','지금 작업 중',sched.filter(supWorking)], ['mine','내 요청 진행 중',[...myOpen].sort(byDate)]];
+  const kpiSel = KPI.find(x=>x[0]===S.supKpi);
   app.innerHTML = `
     <div class="only-m mhead"><small>${todayLabel()}${S.me.name?' · '+esc(S.me.name)+'님':''}</small><h2>현장팀 마감 지원</h2></div>
     ${supHeadHTML('<span class="hide-m">현장팀 마감 지원</span>', `현장 마감 작업을 현장팀에 요청하는 곳입니다. 4시간 이내 ${manwon(SUP_TIERS[0][2])}, 종일 ${manwon(SUP_TIERS[1][2])}이며 요청한 현장의 비용으로 잡힙니다. 요청이 올라오면 현장팀이 알림을 보고 먼저 잡고, 아무도 안 잡으면 본부장이 배정합니다.${canSeeLimit()?` 현장팀 한 사람은 한 달에 종일 기준 ${SUP_LIMIT}일까지 지원합니다.`:''}`)}
@@ -1512,11 +1519,10 @@ function renderSupport(){
       <span class="a">${esc(s.change.reason||'')}</span></button>`).join('')}</div></section>`:''}
     ${(myUnf.length||myNg.length||ngAll.length)?`<section class="ssec"><h2>확인해 주세요</h2>${[...new Set([...myNg, ...ngAll, ...myUnf])].map(s=>srowHTML(s,{date:true})).join('')}</section>`:''}
     ${!crewMe?`<div class="kpis">
-      <div class="kpi"><small>배정 대기</small><strong>${wait.length}<em>건</em></strong></div>
-      <div class="kpi"><small>앞으로 7일 예정</small><strong>${week.length}<em>건</em></strong></div>
-      <div class="kpi"><small>지금 작업 중</small><strong>${sched.filter(supWorking).length}<em>건</em></strong></div>
-      <div class="kpi"><small>내 요청 진행 중</small><strong>${myOpen.length}<em>건</em></strong></div>
-    </div>`:''}
+      ${KPI.map(([k,l,list])=>`<button type="button" class="kpi" data-kpi="${k}" aria-pressed="${S.supKpi===k}"><small>${l}</small><strong>${list.length}<em>건</em></strong></button>`).join('')}
+    </div>
+    ${kpiSel?`<section class="ssec kpi-list" id="kpi-list"><div class="ssec-head"><h2>${kpiSel[1]} <span>${kpiSel[2].length}건</span></h2><button type="button" class="linkish" data-kpi-close>닫기</button></div>
+      ${kpiSel[2].length?kpiSel[2].map(s=>srowHTML(s,{date:true})).join(''):'<p class="guide">해당하는 현장이 없습니다.</p>'}</section>`:''}`:''}
     <section class="ssec"><div class="ssec-head"><h2>${crewMe?'잡을 수 있는 요청':'배정 대기'} <span>${wait.length}건${crewMe&&wait.length?' · 먼저 누른 분이 맡습니다':''}</span></h2>${wait.length>1 && !S.offline && assign?`<button type="button" class="btn" data-act="team-all">배정 대기 ${wait.length}건 한 번에 단톡방 알림</button>`:''}</div>
       ${wait.length?`<div class="scards">${wait.map(s=>waitCardHTML(s, assign)).join('')}</div>`:`<p class="guide">${crewMe?'지금 잡을 수 있는 요청이 없습니다.':'배정을 기다리는 요청이 없습니다.'}</p>`}</section>
     ${sched.filter(supWorking).length?`<section class="ssec"><h2>지금 작업 중 <span>${sched.filter(supWorking).length}건</span></h2>${sched.filter(supWorking).map(s=>srowHTML(s,{date:true})).join('')}</section>`:''}
@@ -1524,6 +1530,8 @@ function renderSupport(){
     <p class="guide"><button type="button" class="linkish" data-goto="ssched">전체 일정 보기</button> · <button type="button" class="linkish" data-goto="smonth">${canSeeLimit()?'월별 비용 · 현장팀 한도':'내 현장 비용'}</button></p>`}`;
   bindSupCommon();
   app.querySelector('[data-act="team-all"]')?.addEventListener('click',()=>sendTeamKakao(wait));
+  app.querySelectorAll('[data-kpi]').forEach(b=>b.addEventListener('click',()=>{ S.supKpi = S.supKpi===b.dataset.kpi ? null : b.dataset.kpi; render(); app.querySelector('#kpi-list')?.scrollIntoView({behavior:'smooth', block:'nearest'}); }));
+  app.querySelector('[data-kpi-close]')?.addEventListener('click',()=>{ S.supKpi = null; render(); });
   app.querySelectorAll('[data-goto]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.goto)));
 }
 
